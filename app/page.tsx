@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { AccountGrowth } from "@/lib/growth";
 import { AccountsTable } from "./accounts-table";
@@ -27,6 +28,10 @@ export default function AccountsPage() {
 }
 
 async function Accounts() {
+  // Rendu à la requête : le client Supabase lit l'heure pour vérifier
+  // l'expiration du JWT, ce que Next refuse pendant un prérendu.
+  await connection();
+
   const supabase = await createClient();
 
   // proxy.ts redirige déjà, mais la page ne doit pas dépendre de lui pour
