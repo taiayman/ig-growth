@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-newsreader);
+  /* Fond de page, repris pour les pastilles posées sur les cartes blanches. */
+  --color-canvas: #f0f1f3;
 }

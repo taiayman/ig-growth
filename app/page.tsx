@@ -10,19 +10,24 @@ import { signOut } from "./login/actions";
 // La liste dépend de la session : elle arrive en streaming derrière Suspense.
 export default function AccountsPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="rounded-full bg-neutral-950 px-5 py-2.5 font-medium whitespace-nowrap text-white">
-          Mes comptes
-        </h1>
-        <form action={signOut}>
-          <button className="rounded-full bg-neutral-200 px-5 py-2.5 whitespace-nowrap text-neutral-700 hover:bg-neutral-300 hover:text-neutral-950">
-            Se déconnecter
-          </button>
-        </form>
+    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
+      <header>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="font-serif text-4xl leading-none tracking-tight sm:text-5xl">
+            Mes comptes
+          </h1>
+          <form action={signOut}>
+            <button className="mt-2 whitespace-nowrap underline underline-offset-4 hover:text-neutral-600">
+              Se déconnecter
+            </button>
+          </form>
+        </div>
+        <p className="mt-4 text-neutral-800">
+          Followers actuels et variation sur 7 jours, triés par croissance.
+        </p>
       </header>
 
-      <section className="mt-3 rounded-[1.75rem] bg-neutral-200 px-4 py-2 sm:px-8 sm:py-4">
+      <section className="mt-8 rounded-lg bg-white px-4 py-2 sm:px-6 sm:py-3">
         <Suspense fallback={<p className="py-4 text-neutral-600">Chargement…</p>}>
           <Accounts />
         </Suspense>

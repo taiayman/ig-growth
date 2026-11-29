@@ -10,18 +10,24 @@ import {
 export function AccountsTable({ accounts }: { accounts: AccountGrowth[] }) {
   return (
     <table className="w-full text-left">
-      <thead className="text-sm text-neutral-600">
+      <thead className="text-sm">
         <tr>
-          <th className="py-3 font-normal">Compte</th>
-          <th className="px-2 py-3 text-right font-normal sm:px-3">Followers</th>
-          <th className="py-3 text-right font-normal">7 jours</th>
+          <th className="py-3 font-normal">
+            <span className={chip}>Compte</span>
+          </th>
+          <th className="px-2 py-3 text-right font-normal sm:px-3">
+            <span className={chip}>Followers</span>
+          </th>
+          <th className="py-3 text-right font-normal">
+            <span className={chip}>7 jours</span>
+          </th>
         </tr>
       </thead>
       <tbody>
         {accounts.map((account) => (
           <tr
             key={account.account_id}
-            className="border-t border-neutral-300 align-top"
+            className="border-t border-neutral-200 align-top"
           >
             <td className="py-4 font-medium break-words sm:text-lg">
               @{breakable(account.username)}
@@ -46,6 +52,8 @@ export function AccountsTable({ accounts }: { accounts: AccountGrowth[] }) {
     </table>
   );
 }
+
+const chip = "inline-block rounded-full bg-canvas px-3 py-1 whitespace-nowrap";
 
 // Coupe possible après "_" ou "." : sur un petit écran, un long pseudo passe
 // à la ligne à cet endroit au lieu d'élargir le tableau.
@@ -106,7 +114,7 @@ function Growth({ account }: { account: AccountGrowth }) {
       >
         {formatDelta(account.delta_7d)}
         {account.delta_7d_pct !== null && (
-          <span className="rounded-full bg-white px-3 py-1 text-sm font-medium whitespace-nowrap">
+          <span className={`${chip} text-sm font-medium`}>
             {formatPercent(account.delta_7d_pct)}
           </span>
         )}

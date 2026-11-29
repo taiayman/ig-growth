@@ -2,18 +2,18 @@ import { Suspense } from "react";
 import { signIn } from "./actions";
 
 const input =
-  "rounded-full bg-white px-4 py-2.5 text-base text-neutral-950 outline-none focus-visible:ring-2 focus-visible:ring-neutral-950";
+  "rounded-lg bg-canvas px-4 py-2.5 text-base text-neutral-950 outline-none focus-visible:ring-2 focus-visible:ring-neutral-950";
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="mx-auto w-full max-w-sm px-4 py-16">
-      <h1 className="inline-block rounded-full bg-neutral-950 px-5 py-2.5 font-medium text-white">
+      <h1 className="font-serif text-4xl leading-none tracking-tight">
         Connexion
       </h1>
 
       <form
         action={signIn}
-        className="mt-3 flex flex-col gap-4 rounded-[1.75rem] bg-neutral-200 p-5"
+        className="mt-8 flex flex-col gap-4 rounded-lg bg-white p-5"
       >
         <label className="flex flex-col gap-1.5 text-sm text-neutral-700">
           Email
