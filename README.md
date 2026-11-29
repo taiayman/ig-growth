@@ -35,12 +35,13 @@ Comptes du seed, mot de passe `password123` :
 
 ## Claude Code
 
-J'ai généré la première base avec Claude Code (migration, vue, seed, checks, pages) à partir de l'énoncé et de mes contraintes, puis j'ai repris plusieurs points :
+J'ai travaillé avec Claude Code sur Claude Fable 5.2. Le modèle est très bon et je ne vais pas prétendre le contraire : à partir de l'énoncé et de mes contraintes, la première version (migration, vue, seed, checks, pages) était en grande partie juste du premier coup.
 
-- Le retard d'une stat était calculé avec `new Date()` dans le composant, donc deux horloges pour une règle. Déplacé dans la vue (`days_since_last_stat`).
-- Les cookies étaient lus en haut de la page et le build cassait avec Cache Components. Passé derrière un `Suspense`.
-- Il proposait Vitest + PGlite pour les tests. Refusé, un fichier SQL lancé sur la vraie base suffit.
-- Avec une vraie session, `Date.now()` faisait échouer le prérendu (ça passait tant que Supabase était mocké). Corrigé avec `await connection()`.
+Je reste le pilote. C'est moi qui décide ce qui entre dans le repo, et je dois pouvoir expliquer chaque ligne. Ce que j'ai corrigé ou rejeté :
+
+- Vitest + PGlite pour les tests. Refusé, un fichier SQL lancé sur la vraie base suffit.
+- Le retard d'une stat calculé avec `new Date()` dans le composant, donc deux horloges pour une règle. Déplacé dans la vue (`days_since_last_stat`).
+- `Date.now()` qui faisait échouer le prérendu, visible seulement avec une vraie session. Corrigé avec `await connection()`.
 
 ## Avec une journée de plus
 
