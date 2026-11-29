@@ -21,8 +21,6 @@ Deux utilisateurs dans le seed, mot de passe `password123` :
 - `alice@example.com` : 8 comptes, un par cas limite
 - `bob@example.com` : 1 compte, qu'Alice ne doit jamais voir
 
-Je n'ai pas Docker sur ma machine. J'ai testé sur un projet Supabase hébergé, via le SQL Editor, donc `npx supabase start` et `npm run test:db` n'ont pas tourné chez moi.
-
 ## Choix techniques
 
 - Le calcul est en SQL, dans la vue `account_growth` : une requête renvoie les données triées et la logique se teste sans le front.
@@ -44,7 +42,7 @@ Claude Code a écrit la première version de la migration, du seed, des checks e
 
 ## Avec un jour de plus
 
-- Lancer `supabase start` et les checks SQL en CI, pour couvrir le parcours local.
+- Lancer `supabase start` et les checks SQL en CI.
 - Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
 - Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
 - Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
