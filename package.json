@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "psql ${SUPABASE_DB_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres} -f supabase/tests/checks.sql",
-    "typecheck": "tsc --noEmit"
+    "test:db": "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -f supabase/tests/checks.sql",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
