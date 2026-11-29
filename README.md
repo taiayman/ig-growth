@@ -2,7 +2,7 @@
 
 Suivi de croissance de comptes Instagram : un schéma Supabase avec RLS et une page Next.js qui liste les comptes de l'utilisateur connecté, leurs followers et la variation sur 7 jours.
 
-<img src="docs/page.png" alt="La page des comptes avec les données du seed" width="320">
+<img src="docs/page.png" alt="La page des comptes avec les données du seed" width="640">
 
 ## Lancer le projet
 
