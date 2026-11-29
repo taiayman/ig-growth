@@ -22,7 +22,7 @@ Prérequis : Node 20.9 ou plus, Docker pour Supabase en local, `psql` pour les c
 ```bash
 npm install
 npx supabase start            # applique la migration et le seed
-cp .env.example .env.local    # y coller la "Publishable key" de `npx supabase status`
+cp .env.example .env.local    # y coller la clé "Publishable" de `npx supabase status`
 npm run dev                   # http://localhost:3000
 npm run test:db               # RLS et cas limites
 ```
