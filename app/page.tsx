@@ -10,19 +10,23 @@ import { signOut } from "./login/actions";
 // La liste dépend de la session : elle arrive en streaming derrière Suspense.
 export default function AccountsPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10">
-      <header className="flex items-baseline justify-between gap-4">
-        <h1 className="text-xl font-semibold">Mes comptes</h1>
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="rounded-full bg-neutral-950 px-5 py-2.5 font-medium whitespace-nowrap text-white">
+          Mes comptes
+        </h1>
         <form action={signOut}>
-          <button className="text-sm text-neutral-600 underline hover:text-neutral-900">
+          <button className="rounded-full bg-neutral-200 px-5 py-2.5 whitespace-nowrap text-neutral-700 hover:bg-neutral-300 hover:text-neutral-950">
             Se déconnecter
           </button>
         </form>
       </header>
 
-      <Suspense fallback={<p className="mt-8 text-neutral-500">Chargement…</p>}>
-        <Accounts />
-      </Suspense>
+      <section className="mt-3 rounded-[1.75rem] bg-neutral-200 px-4 py-2 sm:px-8 sm:py-4">
+        <Suspense fallback={<p className="py-4 text-neutral-600">Chargement…</p>}>
+          <Accounts />
+        </Suspense>
+      </section>
     </main>
   );
 }
@@ -54,7 +58,7 @@ async function Accounts() {
   if (error) {
     console.error("account_growth", error);
     return (
-      <p role="alert" className="mt-8 text-red-700">
+      <p role="alert" className="py-4 text-red-700">
         Impossible de charger les comptes. Réessaie dans un instant.
       </p>
     );
@@ -62,7 +66,7 @@ async function Accounts() {
 
   if (data.length === 0) {
     return (
-      <p className="mt-8 text-neutral-600">
+      <p className="py-4 text-neutral-600">
         Aucun compte Instagram suivi pour le moment.
       </p>
     );

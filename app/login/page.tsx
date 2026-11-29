@@ -1,30 +1,38 @@
 import { Suspense } from "react";
 import { signIn } from "./actions";
 
+const input =
+  "rounded-full bg-white px-4 py-2.5 text-base text-neutral-950 outline-none focus-visible:ring-2 focus-visible:ring-neutral-950";
+
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="mx-auto w-full max-w-sm px-4 py-16">
-      <h1 className="text-xl font-semibold">Connexion</h1>
+      <h1 className="inline-block rounded-full bg-neutral-950 px-5 py-2.5 font-medium text-white">
+        Connexion
+      </h1>
 
-      <form action={signIn} className="mt-6 flex flex-col gap-4">
-        <label className="flex flex-col gap-1 text-sm">
+      <form
+        action={signIn}
+        className="mt-3 flex flex-col gap-4 rounded-[1.75rem] bg-neutral-200 p-5"
+      >
+        <label className="flex flex-col gap-1.5 text-sm text-neutral-700">
           Email
           <input
             name="email"
             type="email"
             required
             autoComplete="email"
-            className="rounded border border-neutral-300 px-3 py-2 text-base"
+            className={input}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm text-neutral-700">
           Mot de passe
           <input
             name="password"
             type="password"
             required
             autoComplete="current-password"
-            className="rounded border border-neutral-300 px-3 py-2 text-base"
+            className={input}
           />
         </label>
 
@@ -34,7 +42,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 
         <button
           type="submit"
-          className="rounded bg-neutral-900 px-3 py-2 text-white hover:bg-neutral-700"
+          className="rounded-full bg-neutral-950 px-4 py-2.5 font-medium text-white hover:bg-neutral-800"
         >
           Se connecter
         </button>

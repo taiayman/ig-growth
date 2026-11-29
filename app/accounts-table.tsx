@@ -9,33 +9,33 @@ import {
 
 export function AccountsTable({ accounts }: { accounts: AccountGrowth[] }) {
   return (
-    <table className="mt-8 w-full text-left">
-      <thead className="border-b border-neutral-300 text-sm text-neutral-600">
+    <table className="w-full text-left">
+      <thead className="text-sm text-neutral-600">
         <tr>
-          <th className="py-2 font-normal">Compte</th>
-          <th className="px-3 py-2 text-right font-normal">Followers</th>
-          <th className="py-2 text-right font-normal">7 jours</th>
+          <th className="py-3 font-normal">Compte</th>
+          <th className="px-2 py-3 text-right font-normal sm:px-3">Followers</th>
+          <th className="py-3 text-right font-normal">7 jours</th>
         </tr>
       </thead>
       <tbody>
         {accounts.map((account) => (
           <tr
             key={account.account_id}
-            className="border-b border-neutral-200 align-top"
+            className="border-t border-neutral-300 align-top"
           >
-            <td className="py-3 font-medium break-words">
-              @{account.username}
+            <td className="py-4 font-medium break-words sm:text-lg">
+              @{breakable(account.username)}
             </td>
             {account.followers === null ? (
-              <td colSpan={2} className="py-3 text-right text-neutral-500">
+              <td colSpan={2} className="py-4 text-right text-neutral-600 sm:leading-7">
                 Pas encore de données
               </td>
             ) : (
               <>
-                <td className="px-3 py-3 text-right tabular-nums">
+                <td className="px-2 py-4 text-right tabular-nums sm:px-3 sm:text-lg">
                   <Followers account={account} followers={account.followers} />
                 </td>
-                <td className="py-3 text-right tabular-nums">
+                <td className="py-4 text-right tabular-nums">
                   <Growth account={account} />
                 </td>
               </>
@@ -47,8 +47,15 @@ export function AccountsTable({ accounts }: { accounts: AccountGrowth[] }) {
   );
 }
 
+// Coupe possible après "_" ou "." : sur un petit écran, un long pseudo passe
+// à la ligne à cet endroit au lieu d'élargir le tableau.
+const breakable = (username: string) =>
+  username
+    .split(/(?<=[_.])/)
+    .flatMap((part, i) => (i ? [<wbr key={i} />, part] : [part]));
+
 const Note = ({ children }: { children: React.ReactNode }) => (
-  <div className="text-xs text-neutral-500">{children}</div>
+  <div className="mt-1 text-xs text-neutral-600">{children}</div>
 );
 
 function Followers({
@@ -78,15 +85,15 @@ function Growth({ account }: { account: AccountGrowth }) {
     account.baseline_date === null ||
     account.last_stat_date === null
   ) {
-    return <span className="text-neutral-500">Historique insuffisant</span>;
+    return <span className="text-neutral-600 sm:leading-7">Historique insuffisant</span>;
   }
 
   const color =
     account.delta_7d > 0
-      ? "text-green-700"
+      ? "text-green-800"
       : account.delta_7d < 0
         ? "text-red-700"
-        : "text-neutral-600";
+        : "text-neutral-700";
 
   // J-7 manquant : la vue a pris un jour plus ancien, on l'affiche.
   const exactWeek =
@@ -94,12 +101,13 @@ function Growth({ account }: { account: AccountGrowth }) {
 
   return (
     <>
-      <span className={color}>
+      <span
+        className={`inline-flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2.5 sm:text-lg ${color}`}
+      >
         {formatDelta(account.delta_7d)}
         {account.delta_7d_pct !== null && (
-          <span className="whitespace-nowrap">
-            {" "}
-            ({formatPercent(account.delta_7d_pct)})
+          <span className="rounded-full bg-white px-3 py-1 text-sm font-medium whitespace-nowrap">
+            {formatPercent(account.delta_7d_pct)}
           </span>
         )}
       </span>
