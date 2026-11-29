@@ -1,10 +1,21 @@
+<div align="center">
+
 # ig-growth
 
-Test technique : un schéma Supabase avec RLS et une page Next.js 16 qui liste les comptes Instagram de l'utilisateur connecté, leurs followers et leur évolution sur 7 jours.
+Suivi de croissance de comptes Instagram : un schéma Supabase avec RLS et une page Next.js 16.
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
+![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178c6)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-38bdf8)
+
+[Démarrage](#démarrage) · [Structure](#structure) · [Choix techniques](#choix-techniques) · [Claude Code](#claude-code) · [Suite](#avec-un-jour-de-plus)
 
 <img src="docs/page.png" alt="La page des comptes avec les données du seed" width="320">
 
-## Lancer le projet
+</div>
+
+## Démarrage
 
 Prérequis : Node 20.9 ou plus, Docker pour Supabase en local, `psql` pour les checks SQL.
 
@@ -16,33 +27,50 @@ npm run dev                   # http://localhost:3000
 npm run test:db               # RLS et cas limites
 ```
 
-Deux utilisateurs dans le seed, mot de passe `password123` :
+Comptes de test, mot de passe `password123` :
 
-- `alice@example.com` : 8 comptes, un par cas limite
-- `bob@example.com` : 1 compte, qu'Alice ne doit jamais voir
+| Email | Comptes | Rôle dans le seed |
+| --- | --- | --- |
+| `alice@example.com` | 8 | Un compte par cas limite |
+| `bob@example.com` | 1 | Ne doit jamais apparaître chez Alice |
+
+## Structure
+
+```text
+supabase/migrations/    tables, policies RLS, vue account_growth
+supabase/seed.sql       alice et bob, un compte par cas limite
+supabase/tests/         checks SQL : RLS et cas limites
+proxy.ts                rafraîchit la session, redirige vers /login
+app/page.tsx            la page des comptes
+lib/growth.ts           type de la vue et formatage
+```
 
 ## Choix techniques
 
-- Le calcul est en SQL, dans la vue `account_growth` : une requête renvoie les données triées et la logique se teste sans le front.
-- La vue est en `security_invoker`, sinon elle ignore RLS.
-- RLS en lecture seule, plus un `revoke` des droits d'écriture. Pas de filtre `user_id` dans la page : il masquerait une policy cassée.
-- La variation part de la dernière stat du compte, pas de la date du jour. Si J-7 manque, la vue remonte jusqu'à J-10. Un compte parti de 0 follower n'a pas de pourcentage.
-- Tri sur le pourcentage, sinon les gros comptes restent en tête.
-- `proxy.ts` rafraîchit la session. Le serveur vérifie le JWT avec `getClaims()`, dans le proxy puis dans la page, jamais avec `getSession()`.
+| Choix | Pourquoi |
+| --- | --- |
+| Calcul en SQL, dans la vue `account_growth` | Une requête renvoie les données triées et la logique se teste sans le front. |
+| Vue en `security_invoker` | Sinon elle ignore RLS. |
+| RLS en lecture seule, plus un `revoke` des droits d'écriture | Les écritures viennent du job de synchro. Pas de filtre `user_id` dans la page : il masquerait une policy cassée. |
+| Variation calculée depuis la dernière stat du compte | Une synchro en retard ne fausse pas le chiffre. Si J-7 manque, la vue remonte jusqu'à J-10. Un compte parti de 0 follower n'a pas de pourcentage. |
+| Tri sur le pourcentage | Sinon les gros comptes restent en tête. |
+| `getClaims()` côté serveur | Le JWT est vérifié dans `proxy.ts` puis dans la page, jamais lu avec `getSession()`. |
 
-## Ce que Claude a généré, ce que j'ai repris
+## Claude Code
 
 Claude Code a écrit la première version de la migration, du seed, des checks et des pages. Ce que j'ai corrigé ou refusé :
 
-- L'ancienneté d'une stat était calculée avec `new Date()` dans le composant : deux horloges pour une règle. Elle est maintenant dans la vue (`days_since_last_stat`).
-- Les cookies étaient lus en haut de la page, ce qui cassait le build avec Cache Components. Déplacé derrière un `Suspense`.
-- Claude proposait Vitest et PGlite. Refusé : un fichier SQL lancé sur la vraie base teste les vraies policies, sans dépendance en plus.
-- Avec une vraie session, Next refusait le prérendu : le client Supabase appelle `Date.now()` pour vérifier le JWT. Corrigé avec `await connection()`.
-- La relecture finale avec Claude a trouvé deux scripts npm cassés : `typecheck` échouait sur un clone neuf, `test:db` utilisait une syntaxe bash qui ne passe pas sous Windows.
+| Constat | Décision |
+| --- | --- |
+| Ancienneté d'une stat calculée avec `new Date()` dans le composant | Déplacée dans la vue (`days_since_last_stat`) pour n'avoir qu'une horloge. |
+| Cookies lus en haut de la page | Le build cassait avec Cache Components. Lecture passée derrière un `Suspense`. |
+| Vitest et PGlite proposés pour les tests | Refusé : un fichier SQL lancé sur la vraie base teste les vraies policies, sans dépendance en plus. |
+| Prérendu refusé avec une vraie session, le client Supabase appelant `Date.now()` | Corrigé avec `await connection()`. |
+| Relecture finale avec Claude : `typecheck` échouait sur un clone neuf, `test:db` ne passait pas sous Windows | Les deux scripts npm sont corrigés. |
 
 ## Avec un jour de plus
 
-- Lancer `supabase start` et les checks SQL en CI.
-- Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
-- Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
-- Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
+- [ ] Lancer `supabase start` et les checks SQL en CI.
+- [ ] Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
+- [ ] Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
+- [ ] Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
