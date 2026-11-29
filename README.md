@@ -58,19 +58,18 @@ lib/growth.ts           type de la vue et formatage
 
 ## Claude Code
 
-Claude Code a écrit la première version de la migration, du seed, des checks et des pages. Ce que j'ai corrigé ou refusé :
+J'ai fait générer la première version (migration, vue, seed, checks, pages) par Claude Code, à partir de l'énoncé et de mes contraintes. Ce que j'ai corrigé ou rejeté ensuite :
 
-| Constat | Décision |
+| Ce que Claude a produit | Ce que j'ai corrigé ou rejeté |
 | --- | --- |
-| Ancienneté d'une stat calculée avec `new Date()` dans le composant | Déplacée dans la vue (`days_since_last_stat`) pour n'avoir qu'une horloge. |
-| Cookies lus en haut de la page | Le build cassait avec Cache Components. Lecture passée derrière un `Suspense`. |
-| Vitest et PGlite proposés pour les tests | Refusé : un fichier SQL lancé sur la vraie base teste les vraies policies, sans dépendance en plus. |
-| Prérendu refusé avec une vraie session, le client Supabase appelant `Date.now()` | Corrigé avec `await connection()`. |
-| Relecture finale avec Claude : `typecheck` échouait sur un clone neuf, `test:db` ne passait pas sous Windows | Les deux scripts npm sont corrigés. |
+| L'ancienneté d'une stat calculée avec `new Date()` dans le composant | Déplacée dans la vue (`days_since_last_stat`) pour n'avoir qu'une horloge. |
+| Les cookies lus en haut de la page | Le build cassait avec Cache Components. Lecture passée derrière un `Suspense`. |
+| Des tests avec Vitest et PGlite | Rejeté : un fichier SQL lancé sur la vraie base teste les vraies policies, sans dépendance en plus. |
+| Une page qui passait tant que Supabase était mocké | Avec une vraie session, Next refusait le prérendu : le client Supabase appelle `Date.now()`. Corrigé avec `await connection()`. |
 
 ## Avec un jour de plus
 
-- [ ] Lancer `supabase start` et les checks SQL en CI.
-- [ ] Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
-- [ ] Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
-- [ ] Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
+- Lancer `supabase start` et les checks SQL en CI.
+- Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
+- Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
+- Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
