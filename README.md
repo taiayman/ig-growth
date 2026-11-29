@@ -35,7 +35,7 @@ Comptes du seed, mot de passe `password123` :
 
 ## Claude Code
 
-J'ai travaillé avec Claude Code sur Claude Fable 5.2. Le modèle est très bon et je ne vais pas prétendre le contraire : à partir de l'énoncé et de mes contraintes, la première version (migration, vue, seed, checks, pages) était en grande partie juste du premier coup.
+J'ai travaillé avec Claude Code (Fable 5.2). Le modèle est très bon et je ne vais pas prétendre le contraire : à partir de l'énoncé et de mes contraintes, la première version (migration, vue, seed, checks, pages) était en grande partie juste du premier coup.
 
 Je reste le pilote. C'est moi qui décide ce qui entre dans le repo, et je dois pouvoir expliquer chaque ligne. Ce que j'ai corrigé ou rejeté :
 
@@ -45,7 +45,7 @@ Je reste le pilote. C'est moi qui décide ce qui entre dans le repo, et je dois 
 
 ## Avec une journée de plus
 
-- Les checks SQL dans la CI, pour qu'une policy cassée bloque la merge request.
+- Les checks SQL dans la CI, pour qu'une policy cassée bloque la PR.
 - La pagination : le tri est déjà en base, un `.range()` suffit.
 - Un event PostHog sur la page, pour voir si elle est vraiment utilisée.
 - `supabase gen types` à la place du type écrit à la main.
