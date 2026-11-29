@@ -1,75 +1,52 @@
-<div align="center">
-
 # ig-growth
 
-Suivi de croissance de comptes Instagram : un schéma Supabase avec RLS et une page Next.js 16.
-
-![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ecf8e)
-![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178c6)
-![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-38bdf8)
-
-[Démarrage](#démarrage) · [Structure](#structure) · [Choix techniques](#choix-techniques) · [Claude Code](#claude-code) · [Suite](#avec-un-jour-de-plus)
+Suivi de croissance de comptes Instagram : le schéma Supabase avec RLS, un seed, et une page Next.js qui liste les comptes de l'utilisateur connecté avec leurs followers et la variation sur 7 jours.
 
 <img src="docs/page.png" alt="La page des comptes avec les données du seed" width="320">
 
-</div>
+## Lancer le projet
 
-## Démarrage
-
-Prérequis : Node 20.9 ou plus, Docker pour Supabase en local, `psql` pour les checks SQL.
+Node 20.9+, Docker (Supabase tourne en local) et `psql` pour les checks SQL.
 
 ```bash
 npm install
 npx supabase start            # applique la migration et le seed
 cp .env.example .env.local    # y coller la clé "Publishable" de `npx supabase status`
 npm run dev                   # http://localhost:3000
-npm run test:db               # RLS et cas limites
+npm run test:db               # RLS + cas limites
 ```
 
-Comptes de test, mot de passe `password123` :
+Deux utilisateurs dans le seed, même mot de passe : `password123`.
 
-| Email | Comptes | Rôle dans le seed |
-| --- | --- | --- |
-| `alice@example.com` | 8 | Un compte par cas limite |
-| `bob@example.com` | 1 | Ne doit jamais apparaître chez Alice |
-
-## Structure
-
-```text
-supabase/migrations/    tables, policies RLS, vue account_growth
-supabase/seed.sql       alice et bob, un compte par cas limite
-supabase/tests/         checks SQL : RLS et cas limites
-proxy.ts                rafraîchit la session, redirige vers /login
-app/page.tsx            la page des comptes
-lib/growth.ts           type de la vue et formatage
-```
+- `alice@example.com` : 8 comptes, un par cas limite
+- `bob@example.com` : 1 compte, juste là pour vérifier qu'Alice ne le voit pas
 
 ## Choix techniques
 
-| Choix | Pourquoi |
-| --- | --- |
-| Calcul en SQL, dans la vue `account_growth` | Une requête renvoie les données triées et la logique se teste sans le front. |
-| Vue en `security_invoker` | Sinon elle ignore RLS. |
-| RLS en lecture seule, plus un `revoke` des droits d'écriture | Les écritures viennent du job de synchro. Pas de filtre `user_id` dans la page : il masquerait une policy cassée. |
-| Variation calculée depuis la dernière stat du compte | Une synchro en retard ne fausse pas le chiffre. Si J-7 manque, la vue remonte jusqu'à J-10. Un compte parti de 0 follower n'a pas de pourcentage. |
-| Tri sur le pourcentage | Sinon les gros comptes restent en tête. |
-| `getClaims()` côté serveur | Le JWT est vérifié dans `proxy.ts` puis dans la page, jamais lu avec `getSession()`. |
+Presque tout est en SQL, dans la vue `account_growth`. J'ai préféré ça à un calcul côté Next : une seule requête, les données arrivent déjà triées, et je teste la logique sans lancer le front. L'autre option, calculer en JS sur 8 jours de stats, bloque la pagination dès qu'on trie par croissance.
+
+La vue est en `security_invoker`. Sans ça elle tourne avec les droits de son propriétaire et tout le monde voit tous les comptes.
+
+RLS en lecture seule. Les stats arrivent d'un job de synchro en `service_role`, donc j'ai aussi retiré les droits d'écriture aux rôles client. Pas de filtre `user_id` dans la page non plus, ça risquerait juste de cacher une policy cassée.
+
+La variation part de la dernière stat du compte, pas de la date du jour (sinon une synchro en retard fausse le chiffre). Si J-7 manque je prends la stat la plus proche avant, jusqu'à J-10. Le plafond est arbitraire, mais sans lui on afficherait un "7 jours" qui en couvre 20. Compte parti de 0 follower : variation en nombre, pas de %.
+
+Le tri est sur le %, sinon les gros comptes restent toujours en haut. C'est le genre de règle que je clarifierais avec l'équipe avant de livrer.
+
+Auth : `proxy.ts` rafraîchit la session, et côté serveur je vérifie le JWT avec `getClaims()`, jamais `getSession()`.
 
 ## Claude Code
 
-J'ai fait générer la première version (migration, vue, seed, checks, pages) par Claude Code, à partir de l'énoncé et de mes contraintes. Ce que j'ai corrigé ou rejeté ensuite :
+J'ai généré la première base avec Claude Code (migration, vue, seed, checks, pages) à partir de l'énoncé et de mes contraintes. J'ai repris plusieurs choses derrière :
 
-| Ce que Claude a produit | Ce que j'ai corrigé ou rejeté |
-| --- | --- |
-| L'ancienneté d'une stat calculée avec `new Date()` dans le composant | Déplacée dans la vue (`days_since_last_stat`) pour n'avoir qu'une horloge. |
-| Les cookies lus en haut de la page | Le build cassait avec Cache Components. Lecture passée derrière un `Suspense`. |
-| Des tests avec Vitest et PGlite | Rejeté : un fichier SQL lancé sur la vraie base teste les vraies policies, sans dépendance en plus. |
-| Une page qui passait tant que Supabase était mocké | Avec une vraie session, Next refusait le prérendu : le client Supabase appelle `Date.now()`. Corrigé avec `await connection()`. |
+- Le "donnée en retard" était calculé avec un `new Date()` dans le composant. Deux horloges (Next et Postgres) pour une même règle, du coup je l'ai déplacé dans la vue : `days_since_last_stat`.
+- Les cookies étaient lus en haut de la page et le build cassait avec Cache Components. Déplacé derrière un `Suspense`.
+- Pour les tests il proposait Vitest + PGlite. J'ai laissé tomber : deux dépendances pour simuler Postgres, alors qu'un fichier SQL lancé sur la vraie base suffit.
+- Un bug que je n'ai vu qu'avec une vraie session : `Date.now()` pendant le prérendu, parce que le client Supabase lit l'heure pour vérifier l'expiration du JWT. Tant que Supabase était mocké ça passait. Corrigé avec `await connection()`.
 
-## Avec un jour de plus
+## Avec une journée de plus
 
-- Lancer `supabase start` et les checks SQL en CI.
-- Un test Playwright : Alice se connecte et ne voit pas le compte de Bob.
-- Générer les types avec `supabase gen types` au lieu du type écrit à la main dans `lib/growth.ts`.
-- Caler `current_date`, aujourd'hui en UTC, sur le fuseau du job de synchro.
+- les checks SQL dans la CI, pour qu'une policy cassée bloque la merge request
+- la pagination (le tri est déjà en base, un `.range()` suffit)
+- un event PostHog sur la page, pour voir si l'écran est vraiment utilisé
+- `supabase gen types` à la place du type écrit à la main dans `lib/growth.ts`
